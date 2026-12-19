@@ -189,7 +189,6 @@
             <cfm>0.0</cfm>
             <erp>0.2</erp>
           </limit>
-          <provide_feedback>true</provide_feedback>
         </ode>
       </physics>
     </joint>

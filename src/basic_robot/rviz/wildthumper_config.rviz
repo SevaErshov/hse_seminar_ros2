@@ -55,7 +55,7 @@ Visualization Manager:
       Description Source: Topic
       Description Topic:
         Depth: 5
-        Durability Policy: Volatile
+        Durability Policy: Transient Local
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /robot_description
@@ -218,7 +218,7 @@ Visualization Manager:
           Value: true
         top_chassis_link:
           Value: true
-      Marker Scale: 1
+      Marker Scale: 0.18
       Name: TF
       Show Arrows: true
       Show Axes: true
@@ -302,7 +302,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 3.081413745880127
+      Distance: 1.65
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -311,7 +311,7 @@ Visualization Manager:
       Focal Point:
         X: -0.03191173076629639
         Y: -0.05183691903948784
-        Z: 0.05921926349401474
+        Z: 0.18
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false

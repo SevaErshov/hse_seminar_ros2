@@ -21,12 +21,27 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(mobile_files
+  ${CMAKE_CURRENT_BINARY_DIR}/mobile.sdf
+  ${CMAKE_CURRENT_BINARY_DIR}/mobile.urdf
+  ${CMAKE_CURRENT_BINARY_DIR}/mobile_lab.sdf)
+add_custom_command(OUTPUT ${mobile_files}
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/mobile_model.py
+          ${CMAKE_CURRENT_BINARY_DIR}
+  DEPENDS scripts/mobile_model.py models/wildthumper/model.sdf worlds/lab.sdf
+  VERBATIM)
+add_custom_target(mobile_description ALL DEPENDS ${mobile_files})
+install(FILES ${mobile_files} DESTINATION share/${PROJECT_NAME}/models)
+
 install(
   DIRECTORY launch meshes models config rviz worlds
   DESTINATION share/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(mobile_model scripts/check_model.py)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
   # uncomment the line when a copyright and license is not present in all source files

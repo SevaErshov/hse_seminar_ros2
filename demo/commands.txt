@@ -1,0 +1,73 @@
+Wild Thumper • ArduRover 4.7.3 SITL • ROS 2 Humble • Gazebo Harmonic
+Время относительно начала записи в секундах. Сценарий выполнялся автоматически в симуляторе.
+
+Команды MAVProxy и ROS 2
+  2.13  MAVProxy  mode HOLD
+  4.35  MAVProxy  mode MANUAL
+  5.82  MAVProxy  rc 1 1500
+  6.36  MAVProxy  rc 3 1500
+  7.47  MAVProxy  arm throttle
+ 10.30  MAVProxy  rc 3 1555
+ 12.08  ROS 2     ros2 topic pub -r 5 -t 6 /arm/j2/cmd_pos std_msgs/msg/Float64 "{data: 0.78}"
+ 23.76  ROS 2     ./arm-demo.py
+ 27.89  MAVProxy  rc 1 1570
+ 35.01  MAVProxy  rc 1 1500
+ 45.85  MAVProxy  rc 3 1500
+ 51.38  MAVProxy  disarm
+
+Вывод MAVProxy за время записи
+mode HOLD
+MANUAL> Got COMMAND_ACK: DO_SET_MODE: ACCEPTED
+HOLD> Mode HOLD
+mode MANUAL
+HOLD> Got COMMAND_ACK: DO_SET_MODE: ACCEPTED
+MANUAL> Mode MANUAL
+rc 1 1500
+MANUAL> rc 3 1500
+MANUAL> arm throttle
+MANUAL> Got COMMAND_ACK: COMPONENT_ARM_DISARM: ACCEPTED
+AP: Throttle armed
+ARMED
+rc 3 1555
+MANUAL> rc 1 1570
+MANUAL> rc 1 1500
+MANUAL> rc 3 1500
+MANUAL> Flight battery 100 percent
+disarm
+MANUAL> Got COMMAND_ACK: COMPONENT_ARM_DISARM: ACCEPTED
+AP: Throttle disarmed
+DISARMED
+
+Вывод ros2 topic pub
+publisher: beginning loop
+publishing #1: std_msgs.msg.Float64(data=0.78)
+
+publishing #2: std_msgs.msg.Float64(data=0.78)
+
+publishing #3: std_msgs.msg.Float64(data=0.78)
+
+publishing #4: std_msgs.msg.Float64(data=0.78)
+
+publishing #5: std_msgs.msg.Float64(data=0.78)
+
+publishing #6: std_msgs.msg.Float64(data=0.78)
+
+
+Вывод arm-demo.py
+Цель, рад: (0.8, 0.65, -0.8, 0.5, 0.45, 1.0)
+Поза подтверждена
+Цель, рад: (-0.8, -0.55, 0.9, -0.6, -0.35, -1.0)
+Поза подтверждена
+Цель, рад: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+Поза подтверждена
+
+По данным /joint_states все шесть углов одновременно достигли цели с допуском 0,04 рад
+ 20.31  Плечо     J1–J6  -0.000, 0.752, 0.000, -0.000, 0.000, -0.000  рад
+ 29.90  Поза 1    J1–J6  0.800, 0.650, -0.800, 0.500, 0.450, 0.967  рад
+ 38.43  Поза 2    J1–J6  -0.800, -0.550, 0.900, -0.600, -0.350, -0.962  рад
+ 41.85  Поза 3    J1–J6  -0.000, -0.000, -0.000, -0.000, -0.000, -0.036  рад
+
+Визуализация
+В симулятор добавлены линии разметки без коллизий. Телеметрия получена из /model/wildthumper/odometry, /joint_states и /arm/j1/cmd_pos … /arm/j6/cmd_pos.
+В Wild-Thumper.mp4 показаны фрагменты окон с поправкой на задержку вывода Gazebo (2,1 с) и RViz2 (0,33 с). В версии с интерфейсом сохранены исходные времена кадров.
+Запись без звука. Видеоряд следует времени записи экрана. За 55,4 с записи прошло 16 с симуляции.

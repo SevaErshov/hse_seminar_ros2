@@ -1,93 +1,50 @@
-# ROS2 Workspace
+# Wild Thumper с манипулятором
 
-Collection of packages from ROS2 For Beginners course.
+Нужны Git, Bash и запущенный Docker с Compose v2 и поддержкой `linux/amd64`.
+Откройте два терминала в корне репозитория. При первом запуске нужен интернет.
 
-## ROS2 Setup
+## Запуск
 
-Compatible with Ubuntu 22.04 and ROS2 Humble Hawksbill. 
+**Терминал 1** — запустите симуляцию и оставьте MAVProxy открытым.
 
-### Add Repository
+```bash
+bash mac-lab.sh start
+```
 
-    sudo apt install software-properties-common
-    sudo add-apt-repository universe
-    sudo apt update && sudo apt install curl -y
-    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
-    sudo apt update
-    sudo apt upgrade
+Когда в терминале появится ссылка, откройте [виртуальный экран](http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=scale).
 
- 
-### Install ROS2 Humble Hawksbill
+**Терминал 2** — запустите Gazebo на том же экране, что и RViz2.
 
-    sudo apt install ros-humble-desktop ros-dev-tools
+```bash
+docker compose exec -d lab bash -c '
+  export GZ_SIM_RESOURCE_PATH="$PWD/install/basic_robot/share/basic_robot/models"
+  export XDG_RUNTIME_DIR=/tmp/runtime-root QT_NO_GLIB=1 QT_ACCESSIBILITY=0
+  exec dbus-run-session -- gz sim -g'
+```
 
-### Add to ~/.bashrc
+## Проверка
 
-    # ROS
-    source /opt/ros/humble/setup.bash
-    source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash
+**Терминал 1** — дождитесь `MANUAL>` и готовности EKF. Вводите команды в MAVProxy по одной.
 
-## Build
+```text
+mode MANUAL
+rc 1 1500
+rc 3 1500
+arm throttle
+```
 
-### Build all workspace packages or only one of them
+После сообщения `ARMED` введите `rc 3 1550`. Платформа поедет вперёд.
 
-    colcon build
+**Терминал 2** — пока платформа едет, запустите управление манипулятором через ROS 2.
 
-    colcon build --packages-select my_robot_interfaces
-    colcon build --packages-select my_robot_bringup
-    colcon build --packages-select my_cpp_pkg
-    colcon build --packages-select my_py_pkg --symlink-install
-    colcon build --packages-select basic_robot --symlink-install
+```bash
+bash mac-lab.sh arm
+```
 
-#### Build ArduPilot-Gazebo from sources
+В Gazebo платформа должна ехать, пока рука меняет позы. В RViz2 проверьте движение звеньев и осей TF.
+Скрипт сверяет углы всех шести суставов с `/joint_states` и трижды выводит `Поза подтверждена`.
 
-    (cd ./3rdparty/ardupilot_gazebo && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_POLICY_VERSION_MINIMUM=3.5 && make -j4)
+## Остановка
 
-### Add executable to path
-
-    source ./install/local_setup.bash
-
-### Run packages individually
-
-    ros2 run my_cpp_pkg cpp_node
-    ros2 run my_cpp_pkg robot_news_station
-    ros2 run my_cpp_pkg smartphone
-    ros2 run my_cpp_pkg number_publisher
-    ros2 run my_cpp_pkg number_counter
-    ros2 run my_cpp_pkg add_two_ints_server
-    ros2 run my_cpp_pkg add_two_ints_client_no_oop
-    ros2 run my_cpp_pkg add_two_ints_client
-    ros2 run my_cpp_pkg number_counter_reset_caller
-    ros2 run my_cpp_pkg hw_status_publisher
-    ros2 run my_cpp_pkg battery
-    ros2 run my_cpp_pkg led_panel
-
-    ros2 run my_py_pkg py_node
-    ros2 run my_py_pkg robot_news_station
-    ros2 run my_py_pkg smartphone
-    ros2 run my_py_pkg number_publisher
-    ros2 run my_py_pkg number_counter
-    ros2 run my_py_pkg add_two_ints_server
-    ros2 run my_py_pkg add_two_ints_client_no_oop
-    ros2 run my_py_pkg add_two_ints_client
-    ros2 run my_py_pkg number_counter_reset_caller
-    ros2 run my_py_pkg hw_status_publisher
-    ros2 run my_py_pkg battery
-    ros2 run my_py_pkg led_panel
-
-### Launch
-
-    ros2 launch my_robot_bringup robot_news_station.launch.py
-    ros2 launch my_robot_bringup number_app.launch.py
-
-# Debug
-
-    gz topic -e -t /world/default/pose/info -n 1 | grep -A 12 'name: "Puma560"'
-
-    gz service -s /world/empty/set_pose \
-    --reqtype gz.msgs.Pose --reptype gz.msgs.Boolean --timeout 1000 \
-    --req 'name: "Puma560", position: {x: 1.0, y: 0.5, z: 0.0}'
-
-    ros2 run tf2_ros tf2_echo world camera
-
-    ros2 service call /detect_enable std_srvs/srv/SetBool "{data: true}"
+В MAVProxy введите `rc 3 1500`, дождитесь остановки и выполните `disarm`.
+Нажмите `Ctrl+C` в первом терминале.

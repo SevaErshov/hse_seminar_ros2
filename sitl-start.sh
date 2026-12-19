@@ -1,5 +1,8 @@
-#!/bin/bash
-
-mkdir -p ./sitl
-
-(cd ./sitl && nice ../3rdparty/ardupilot/Tools/autotest/sim_vehicle.py -D -G --out 127.0.0.1:14550 --out 127.0.0.1:14551 -v Rover --add-param-file=../wildthumper.parm --model JSON --aircraft wildthumper --map --console -m "--load-module horizon")
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+mkdir -p sitl
+cd sitl
+exec ../3rdparty/ardupilot/Tools/autotest/sim_vehicle.py -v Rover --model JSON \
+  --aircraft wildthumper --add-param-file=../wildthumper.parm \
+  --out 127.0.0.1:14550 --out 127.0.0.1:14551 "$@"

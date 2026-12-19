@@ -140,7 +140,7 @@ def generate_launch_description():
         arguments=["joint_trajectory_controller"],
     )
 
-    joint_controller_gui = Node (
+    joint_controller_gui = Node(
         package="rqt_joint_trajectory_controller",
         executable="rqt_joint_trajectory_controller",
     )
